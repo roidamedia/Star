@@ -1,4 +1,29 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+
+# Dependencies, virtual environments & build outputs
+node_modules/
+venv/
+.venv/
+dist/
+build/
+__pycache__/
+*.py[cod]
+
+# Caches & logs
+.cache/
+.tmp/
+*.log
+
+# OS & editor files
 .DS_Store
 Thumbs.db
-__pycache__/
-*.pyc
+Desktop.ini
+.vscode/
+.idea/
+*.swp
