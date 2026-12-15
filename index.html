@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Star Story Studio — Create Your Own Celestial Dedication</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Persistent cosmic backdrop -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div id="nebula" aria-hidden="true"></div>
+
+  <!-- ============================================
+       STUDIO BUILDER SCREEN (Create Your Own Sky)
+       ============================================ -->
+  <main id="studio-screen" class="studio-screen" aria-labelledby="studio-title">
+    <div class="studio-shell">
+      <header class="studio-header">
+        <p class="overline">Interactive Celestial Keepsake</p>
+        <h1 id="studio-title">Star Story Studio</h1>
+        <p class="studio-subtitle">Enter your names, birthdates, and defining moment to calculate real moon phases, overhead constellations, and dedicate a star across the cosmos.</p>
+      </header>
+
+      <div class="studio-grid">
+        <!-- Form Card -->
+        <form id="studio-form" class="glass-card studio-card" novalidate>
+          <div class="studio-top-row">
+            <div class="mode-toggle" role="group" aria-label="Dedication mode">
+              <button type="button" class="mode-btn active" data-mode="couple">Two Hearts (Couple)</button>
+              <button type="button" class="mode-btn" data-mode="solo">One Soul (Individual)</button>
+            </div>
+            <button type="button" id="btn-sample" class="btn-ghost btn-tiny">Load Example</button>
+          </div>
+
+          <div class="field-section">
+            <h2 class="section-heading">Origins &amp; Birthdates</h2>
+            <div class="field-row">
+              <label class="field">
+                <span>Person 1 Name</span>
+                <input type="text" id="in-p1-name" placeholder="e.g., Ruchi" maxlength="40" required>
+              </label>
+              <label class="field">
+                <span>Person 1 Birthdate</span>
+                <input type="date" id="in-p1-date" required>
+              </label>
+            </div>
+
+            <div class="field-row" id="p2-row">
+              <label class="field">
+                <span>Person 2 Name</span>
+                <input type="text" id="in-p2-name" placeholder="e.g., Prabhat" maxlength="40">
+              </label>
+              <label class="field">
+                <span>Person 2 Birthdate</span>
+                <input type="date" id="in-p2-date">
+              </label>
+            </div>
+          </div>
+
+          <div class="field-section">
+            <h2 class="section-heading">Special Moment Sky</h2>
+            <div class="field-row">
+              <label class="field">
+                <span>Chapter Title</span>
+                <input type="text" id="in-ms-title" placeholder="e.g., Written in the Stars" maxlength="60">
+              </label>
+              <label class="field">
+                <span>Location / City</span>
+                <select id="in-city"></select>
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Milestone Date</span>
+                <input type="date" id="in-ms-date" required>
+              </label>
+              <label class="field">
+                <span>Local Time (24h)</span>
+                <input type="time" id="in-ms-time" value="19:00" required>
+              </label>
+            </div>
+
+            <div class="field-row three-col hidden" id="custom-coords-row">
+              <label class="field">
+                <span>Location Label</span>
+                <input type="text" id="in-custom-place" placeholder="City, Country" maxlength="50">
+              </label>
+              <label class="field">
+                <span>Latitude (&deg;)</span>
+                <input type="number" id="in-custom-lat" step="0.0001" min="-90" max="90" value="18.6231">
+              </label>
+              <label class="field">
+                <span>Longitude (&deg;)</span>
+                <input type="number" id="in-custom-lon" step="0.0001" min="-180" max="180" value="73.8158">
+              </label>
+            </div>
+          </div>
+
+          <div class="field-section">
+            <h2 class="section-heading">Dedicated Star &amp; Message</h2>
+            <div class="field-row">
+              <label class="field">
+                <span>Dedicated Eternal Star</span>
+                <select id="in-star"></select>
+              </label>
+              <label class="field">
+                <span>From (Sender Name)</span>
+                <input type="text" id="in-sender" placeholder="e.g., Rohant" maxlength="40">
+              </label>
+            </div>
+
+            <label class="field full-width">
+              <span>Star Dedication Message (Optional &mdash; auto-written if blank)</span>
+              <textarea id="in-dedication" rows="2" maxlength="280" placeholder="Out of billions of celestial bodies, we chose this star to shine for you today and always."></textarea>
+            </label>
+
+            <label class="field full-width">
+              <span>Final Page Blessing (Optional)</span>
+              <textarea id="in-wish" rows="2" maxlength="280" placeholder="May your journey ahead be filled with endless light, quiet wonder, and a lifetime of happiness."></textarea>
+            </label>
+          </div>
+
+          <div class="studio-actions">
+            <button type="submit" class="btn-gold">Launch Your Universe</button>
+            <button type="button" id="btn-copy-link" class="btn-ghost">Copy Shareable Gift Link</button>
+            <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <!-- Live Astronomical Summary Preview -->
+        <aside class="glass-card studio-preview" aria-label="Live astronomical calculation preview">
+          <p class="chapter-label">Live Sky Preview</p>
+          <h2 id="prev-heading" class="preview-title">Your Celestial Map</h2>
+          <p id="prev-tagline" class="preview-sub">Real lunar phases and constellations computed locally from your dates.</p>
+
+          <div class="preview-list" id="preview-list"></div>
+
+          <div class="divider"></div>
+          <div class="preview-star-badge" id="prev-star-badge"></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================
+       INTERACTIVE CELESTIAL EXPERIENCE ROOT
+       ============================================ -->
+  <div id="experience-root" class="experience-root">
+
+    <!-- Floating studio return / create pill -->
+    <button id="btn-open-studio" class="studio-pill" type="button" aria-label="Create or edit your own star story">&#x2726; Create Your Own</button>
+
+    <!-- Chapter Progress Navigation -->
+    <nav id="chapter-nav" aria-label="Story chapters"></nav>
+
+    <!-- ===== CHAPTER 1 — Prologue ===== -->
+    <section id="ch1" class="chapter" aria-labelledby="ch1-title">
+      <div class="glass-card center-card fade-children">
+        <p class="overline" id="ch1-overline">A Celestial Dedication</p>
+        <h1 id="ch1-title">Star Story</h1>
+        <p class="tagline" id="ch1-tagline">Two hearts. One universe.</p>
+        <div class="divider"></div>
+        <button id="btn-begin" class="btn-gold" type="button">Begin the Journey</button>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 2 — Person 1 Birth Sky ===== -->
+    <section id="ch2" class="chapter" aria-labelledby="ch2-title">
+      <canvas class="sky-canvas" aria-label="Birth night interactive sky map"></canvas>
+      <div class="map-controls" aria-label="Sky map controls">
+        <button class="map-btn" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="map-btn" data-action="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button class="map-btn" data-action="reset" title="Reset sky view" aria-label="Reset view">&#x27F2;</button>
+        <span class="map-hint">Drag to pan &middot; Scroll to zoom</span>
+      </div>
+      <div class="glass-card side-card fade-children">
+        <p class="chapter-label" id="ch2-label">Chapter I</p>
+        <h2 id="ch2-title">The Night They Arrived</h2>
+        <p class="date" id="ch2-date"></p>
+        <p class="body-text" id="ch2-body"></p>
+        <div class="constellation-tabs" id="ch2-tabs" role="tablist"></div>
+        <div class="lore-box" aria-live="polite">
+          <p class="lore-title" id="ch2-lore-title"></p>
+          <p class="lore-meaning" id="ch2-lore-body"></p>
+        </div>
+        <p class="astro-data" id="ch2-astro"></p>
+        <button class="btn-gold btn-next" id="ch2-next" data-next="ch3" type="button">Continue</button>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 3 — Person 2 Birth Sky (Couple Mode) ===== -->
+    <section id="ch3" class="chapter" aria-labelledby="ch3-title">
+      <canvas class="sky-canvas" aria-label="Second birth night interactive sky map"></canvas>
+      <div class="map-controls" aria-label="Sky map controls">
+        <button class="map-btn" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="map-btn" data-action="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button class="map-btn" data-action="reset" title="Reset sky view" aria-label="Reset view">&#x27F2;</button>
+        <span class="map-hint">Drag to pan &middot; Scroll to zoom</span>
+      </div>
+      <div class="glass-card side-card fade-children">
+        <p class="chapter-label" id="ch3-label">Chapter II</p>
+        <h2 id="ch3-title">A Shifting Sky</h2>
+        <p class="date" id="ch3-date"></p>
+        <p class="body-text" id="ch3-body"></p>
+        <div class="constellation-tabs" id="ch3-tabs" role="tablist"></div>
+        <div class="lore-box" aria-live="polite">
+          <p class="lore-title" id="ch3-lore-title"></p>
+          <p class="lore-meaning" id="ch3-lore-body"></p>
+        </div>
+        <p class="astro-data" id="ch3-astro"></p>
+        <button class="btn-gold btn-next" data-next="ch4" type="button">Continue</button>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 4 — Milestone Sky ===== -->
+    <section id="ch4" class="chapter" aria-labelledby="ch4-title">
+      <canvas class="sky-canvas" aria-label="Milestone night sky map"></canvas>
+      <div id="ch4-moon-pill" class="moon-medallion" aria-label="Moon phase on milestone date">
+        <canvas id="moon-inset-canvas" width="44" height="44" aria-hidden="true"></canvas>
+        <div class="moon-medallion-text">
+          <span class="moon-medallion-title" id="ch4-moon-title"></span>
+          <span class="moon-medallion-sub" id="ch4-moon-sub"></span>
+        </div>
+        <button id="btn-locate-moon" class="btn-ghost btn-tiny" type="button">Locate &#x2197;</button>
+      </div>
+      <div class="map-controls" aria-label="Sky map controls">
+        <button class="map-btn" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="map-btn" data-action="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button class="map-btn" data-action="reset" title="Reset sky view" aria-label="Reset view">&#x27F2;</button>
+        <span class="map-hint">Drag to pan &middot; Scroll to zoom</span>
+      </div>
+      <div class="glass-card side-card fade-children">
+        <p class="chapter-label" id="ch4-label">Written in the Stars</p>
+        <h2 id="ch4-title">Written in the Stars</h2>
+        <p class="date" id="ch4-date"></p>
+        <p class="body-text" id="ch4-body"></p>
+        <div class="constellation-tabs" id="ch4-tabs" role="tablist"></div>
+        <div class="lore-box" aria-live="polite">
+          <p class="lore-title" id="ch4-lore-title"></p>
+          <p class="lore-meaning" id="ch4-lore-body"></p>
+        </div>
+        <p class="astro-data" id="ch4-astro"></p>
+        <button class="btn-gold btn-next" data-next="ch5" type="button">Reveal Your Star</button>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 5 — The Eternal Star ===== -->
+    <section id="ch5" class="chapter" aria-labelledby="ch5-title">
+      <canvas class="sky-canvas" aria-label="Cosmic journey from Earth to dedicated star"></canvas>
+
+      <div id="zoom-overlay" role="status" aria-live="polite">
+        <div class="zoom-content">
+          <div class="zoom-stars" aria-hidden="true">&#x2726; &#x2727; &#x2726;</div>
+          <p class="zoom-text">Journeying across the galaxy&hellip;</p>
+        </div>
+      </div>
+
+      <div id="journey-hud" aria-live="polite">
+        <span class="hud-dot" aria-hidden="true"></span>
+        <span id="journey-stage">Leaving Earth</span>
+      </div>
+
+      <div id="star-card" class="glass-card">
+        <div class="star-icon" aria-hidden="true">&#x2726;</div>
+        <h2 id="ch5-title" class="star-name">SIRIUS</h2>
+        <p class="star-subtitle" id="ch5-subtitle"></p>
+
+        <div class="star-data">
+          <div class="data-row">
+            <span class="data-label">Right Ascension</span>
+            <span class="data-value" id="ch5-ra"></span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Declination</span>
+            <span class="data-value" id="ch5-dec"></span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Magnitude</span>
+            <span class="data-value" id="ch5-mag"></span>
+          </div>
+        </div>
+
+        <div class="dedication">
+          <p id="ch5-dedication"></p>
+        </div>
+
+        <div class="divider"></div>
+        <p class="dedicated-to" id="ch5-dedicated-to"></p>
+
+        <div class="card-actions">
+          <button class="btn-gold btn-compact btn-next" data-next="ch6" type="button">A Final Wish</button>
+          <button id="btn-replay" class="btn-ghost" type="button">Replay Journey</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 6 — Final Blessing ===== -->
+    <section id="ch6" class="chapter" aria-labelledby="ch6-title">
+      <canvas class="finale-canvas" aria-hidden="true"></canvas>
+      <div class="glass-card center-card finale-card fade-children">
+        <p class="overline">A Wish for Always</p>
+        <h2 id="ch6-title" class="finale-heading">A Lifetime of Happiness</h2>
+        <p class="body-text finale-message" id="ch6-wish"></p>
+        <div class="divider"></div>
+        <div class="signature-block">
+          <p class="signature-lead" id="ch6-sig-lead">Dedicated with love by,</p>
+          <p class="signature-name" id="ch6-sender"></p>
+        </div>
+        <div class="card-actions">
+          <button id="btn-back-sirius" class="btn-ghost" type="button">Revisit Star</button>
+          <button id="btn-restart" class="btn-ghost" type="button">Begin Again</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="ephemeris.js"></script>
+  <script src="catalog.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
